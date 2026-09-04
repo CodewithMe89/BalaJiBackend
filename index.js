@@ -96,7 +96,7 @@ app.post("/cart", async(req,res) => {
         if(existingCartItem){
             existingCartItem.quantity += 1;
             await existingCartItem.save();
-            return res.status(200).json({message: "Item quantity updated successfully!", existingCartItem});
+            return res.status(200).json({message: "Item quantity updated successfully!", newCartItem:existingCartItem});
         }
 
         const newCartItem = await new Cart({
