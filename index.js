@@ -11,7 +11,7 @@ const Cart = require('./src/Models/Cart');
 
 dotenv.config()
 
-await connectDB();
+connectDB();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
