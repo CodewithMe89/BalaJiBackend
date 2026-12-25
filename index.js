@@ -11,11 +11,11 @@ const Cart = require('./src/Models/Cart');
 
 dotenv.config()
 
-connectDB();
-
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+//connected to database
+connectDB()
 //Allowed origins for httpOnly cookies
 const allowedOrigins = [
     'http://localhost:5173',

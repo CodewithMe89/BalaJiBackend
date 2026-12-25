@@ -1,15 +1,15 @@
-const mongoose = require('mongoose')
-const dotenv = require('dotenv')
-
+const mongoose = require('mongoose');
+const dotenv = require('dotenv');
 dotenv.config();
+
 const connectDB = async () => {
-    try {
-        const db = await mongoose.connect(process.env.PRODUCT_URI);
-        console.log("DataBase is connected Successfully!")
-    }
-    catch (err) {
-        console.log("DataBase is not connected Successfully!", err.message)
+    try{
+        await mongoose.connect(process.env.MONGO_URI);
+        console.log("Database connected successfully.");
+    }catch(err){
+        console.error("Database connection failed: ",err.message);
+        process.exit(1);
     }
 }
 
-module.exports = connectDB
+module.exports = connectDB;
