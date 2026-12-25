@@ -10,7 +10,15 @@ const Product = require('./src/Models/Product.js');
 const Cart = require('./src/Models/Cart');
 
 dotenv.config()
-connectDB()
+
+app.use(async (req,res,next) => {
+    try{
+        await connectDB();
+        next();
+    }catch(err){
+        next(err)
+    }
+})
 
 const app = express();
 const PORT = process.env.PORT || 3000;

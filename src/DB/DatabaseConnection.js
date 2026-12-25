@@ -2,10 +2,12 @@ const mongoose = require('mongoose')
 const dotenv = require('dotenv')
 
 dotenv.config();
-
+let isConnected = false;
 const connectDB = async () => {
+    if(isConnected) return;
     try{
-        await mongoose.connect(process.env.PRODUCT_URI)
+        const db = await mongoose.connect(process.env.PRODUCT_URI);
+        isConnected = db.connections[0].readyState === 1;
         console.log("DataBase is connected Successfully!")
     }
     catch(err){
