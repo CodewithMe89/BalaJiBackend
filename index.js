@@ -1,191 +1,219 @@
-const connectDB = require("./DB/DatabaseConnection")
-const dotenv = require('dotenv')
-const cors = require('cors')
+const express = require('express');
+const dotenv = require('dotenv');
+const cors = require('cors');
+const cookieParser = require('cookie-parser');
+const connectDB = require('./src/DB/DatabaseConnection.js');
+
+const authRouter = require('./src/Routers/AuthRouter.js');
+const { userAuth } = require('./src/Middleware/auth.js');
+const Product = require('./src/Models/Product.js');
+const Cart = require('./src/Models/Cart');
 
 dotenv.config()
 connectDB()
 
-const Product = require('./Models/Product')
-const Cart = require('./Models/Cart')
-const express = require('express')
 const app = express();
-const port = 3000;
+const PORT = process.env.PORT || 3000;
 
-//middlewares
+//Allowed origins for httpOnly cookies
+const allowedOrigins = [
+    'http://localhost:5173',
+    process.env.CLIENT_URL,
+].filter(Boolean);
+
 app.use(express.json());
+app.use(cookieParser());
+app.use(
+    cors({
+        origin: allowedOrigins,
+        credentials: true,
+        optionsSuccessStatus: 200,
+    }))
 
-app.use(cors({
-    origin: "*",
-    credentials: true,
-    optionSuccessStatus: true
-}))
+// Health check route (useful for deployment & recruiters)
+app.get('/api/health', (req, res) => {
+    res.status(200).json({
+        status: 'ok', service: 'Balaji Cloth Store API'
+    });
+});
 
-//save data in database 
-app.post("/product",async (req, res) => {
-    try{
-        const productData = await new Product(req.body).save()
+//Mount Auth Router
+app.use('/api/auth', authRouter);
 
-        if(productData){
-            res.status(200).json({message: "Data is saved Successfully!"})
-        }
-    }
-    catch(err){
-        res.status(500).json({err:"Unable to save data!"})
-    }
-})
-
-//fetch Data from DB
-app.get("/product",async (req,res) => {
-try{
-    const productData = await Product.find()
-    if(!productData){
-        return res.status(404).json({message:"Unable to fetch Data!"})
-    }
-    res.status(200).json({message:"Data is fetch Successfully!",productData})
-}
-catch(err){
-    res.status(500).json({err:"Unable to fetch Data!"})
-}
-})
-
-//Delete data from database 
-
-app.delete("/product/:id",async(req,res) => {
+// ---Product Routes ---
+app.post("/api/product", async (req, res, next) => {
     try {
-        const id = req.params.id
-        const deletedProduct = await Product.findByIdAndDelete(id)
-        if(!deletedProduct){
-            return res.status(404).json({message: "Data is not exist in DataBase"})
-        }
-        res.status(200).json({message:"Data is deleted Successfully!",deletedProduct})
-    }catch(err){
-        res.status(500).json({err:"Unable to delete data!"})
+        const productData = await new Product(req.body).save();
+        res.status(201).json({ message: "Data is saved successfully!", productData });
     }
-})
-
-//Update data in Database 
-app.post("/product/:id", async(req,res) => {
-    try{
-        const id = req.params.id
-        const updatedData = await Product.findByIdAndUpdate(id,req.body,{new:true})
-
-        if(!updatedData){
-            return res.status(404).json({message:"Data is not found in DB"},updatedData)
-        }
-
-        res.status(200).json({message:"Data is updated successfully"})
-    }catch(err){
-        res.status(500).json({err:"Unable to update the data"})
+    catch (err) {
+        next(err);
     }
-})
+});
 
-//cart data save 
-app.post("/cart", async(req,res) => {
-    try{
-        const {productDetails,selectedSize,quantity} = req.body;
-
-        if(!productDetails || !selectedSize || !quantity){
-            return res.status(404).json({error:"Invalid data request"})
-        }
+app.get("/api/product", async (req, res, next) => {
+    try {
+        const {search,category,page = 1,limit = 12} = req.query;
+        const query = {};
         
+        if(search){
+            query.name={ $regex: search, $options: 'i'}
+        }
+        if(category && category !== 'all'){
+            query.category = category;
+        }
+
+        const skip = (Number(page) - 1) * Number(limit);
+        const [productData,total] = await Promise.all([
+            Product.find(query).skip(skip).limit(Number(limit)),
+            Product.countDocuments(query),
+        ])
+
+        res.status(200).json({ 
+            message: "Data fetched Successfully!", 
+            productData,
+            pagination:{
+                total,
+                page:Number(page),
+                totalPages: Math.ceil(total/Number(limit))
+            } })
+    }
+    catch (err) {
+        next(err)
+    }
+});
+
+app.delete("/api/product/:id", async (req, res, next) => {
+    try {
+        const deletedProduct = await Product.findByIdAndDelete(req.params.id)
+        if (!deletedProduct) {
+            return res.status(404).json({ message: "Data is not exist in DB" })
+        }
+        res.status(200).json({ message: "Data deleted Successfully!", deletedProduct })
+    } catch (err) {
+        next(err)
+    }
+})
+
+
+app.put("/api/product/:id", async (req, res, next) => {
+    try {
+        const updatedData = await Product.findByIdAndUpdate(req.params.id, req.body, {
+            new: true,
+            runValidators: true
+        })
+        if (!updatedData) {
+            return res.status(404).json({ message: "Product not found in DB" });
+        }
+        res.status(200).json({ message: "Data updated successfully", updatedData })
+    } catch (err) {
+        next(err)
+    }
+});
+
+//---Cart Routes---
+app.post("/api/cart", userAuth, async (req, res, next) => {
+    try {
+        const { productDetails, selectedSize, quantity } = req.body;
+
+        if (!productDetails || !selectedSize || !quantity || quantity < 1) {
+            return res.status(400).json({ error: "Invalid cart item data" })
+        }
+
         const existingCartItem = await Cart.findOne({
-            productDetails: productDetails,
-            selectedSize: selectedSize
+            productDetails,
+            selectedSize,
+            user: req.user._id
         });
 
-        if(existingCartItem){
-            existingCartItem.quantity += 1;
+        if (existingCartItem) {
+            existingCartItem.quantity += Number(quantity);
             await existingCartItem.save();
-            return res.status(200).json({message: "Item quantity updated successfully!", newCartItem:existingCartItem});
+            return res.status(200).json({
+                message: "Item quantity updated successfully!",
+                newCartItem: existingCartItem
+            });
         }
 
         const newCartItem = await new Cart({
             productDetails,
             selectedSize,
-            quantity: 1
+            quantity: Number(quantity),
+            user: req.user._id
         }).save()
-
-        res.status(201).json({message:"Item is added Successfully!", newCartItem})
+        
+        res.status(201).json({ message: "Item added Successfully!", newCartItem })
     }
-    catch(err){
-        res.status(500).json({err:"Unable to save data in cart"})
+    catch (err) {
+        next(err)
     }
 })
 
-//fetch cart data
-app.get('/cart',async(req,res)=> {
-    try{
-const cartItem = await Cart.find().populate('productDetails');
-if(!cartItem){
-    return res.status(404).json({message:"Cart item not found"})
-}
-
-res.status(200).json({message:"Cart item fetched Successfully !", cartItem})
+app.get('/api/cart', userAuth, async (req, res, next) => {
+    try {
+        const cartItem = await Cart.find({ user: req.user._id }).populate('productDetails');
+        res.status(200).json({ message: "Cart item fetched Successfully!", cartItem })
     }
-catch(err){
-     res.status(500).json({err:"Unable to fetch cart Item "})
-}
+    catch (err) {
+        next(err)
+    }
 })
 
-//delete cart item 
-app.delete("/cart/:id", async(req,res) => {
-    try{
-        const id = req.params.id;
-        const deleteCartItem = await Cart.findByIdAndDelete(id)
+app.delete("/api/cart/:id", userAuth, async (req, res, next) => {
+    try {
+        const deleteCartItem = await Cart.findOneAndDelete({
+            _id: req.params.id,
+            user: req.user._id
+        })
 
-        if(!deleteCartItem){
-            return res.status(404).json({err:"Cart item is not found"})
+        if (!deleteCartItem) {
+            return res.status(404).json({ err: "Cart item not found" })
+        }
+        res.status(200).json({ message: "Cart item deleted!", deleteCartItem })
+    } catch (err) {
+        next(err)
+    }
+})
+
+
+app.put("/api/cart/:id", userAuth, async (req, res, next) => {
+    try {
+        const { action } = req.body;
+        const cartItem = await Cart.findOne({ _id: req.params.id, user: req.user._id })
+
+        if (!cartItem) {
+            return res.status(404).json({ message: "Cart item doesn't exists" });
         }
 
-        res.status(200).json({message:"Cart item is deleted!",deleteCartItem})
-    }catch(err){
-        res.status(500).json({err:"Unable to delete cart Item "})
-    }
-})
-
-//update cart item 
-app.post("/cart/:id", async(req,res) => {
-    try{
-        const id = req.params.id
-        const UpdateCart = await Cart.findByIdAndUpdate(id,req.body,{new:true})
-
-        if(!UpdateCart){
-            return res.status(404).json({err:"Cart item is not available for update"})
-        }
-
-        res.status(200).json({message:"Cart item is updated Successfully!",UpdateCart})
-    }catch(err){
-        res.status(500).json({err:"Unable to update Cart"})
-    }
-})
-
-app.put("/cart/:id", async(req,res) => {
-    try{
-        const {action} = req.body;
-        const id = req.params.id;
-
-        const cartItem = await Cart.findById(id)
-
-        if(!cartItem){
-            return res.status(404).json({message: "Cart item doesn't exists"});
-        }
-
-        if(action === "increment"){
+        if (action === "increment") {
             cartItem.quantity += 1;
-        }else if(action === "decrement"){
+        } else if (action === "decrement") {
+            if (cartItem.quantity <= 1) {
+                await Cart.findOneAndDelete({_id:req.params.id,user:req.user._id})
+                return res.status(200).json({ message: "Cart item removed", deleted: true })
+            }
             cartItem.quantity -= 1;
-        }else{
-            return res.status(404).json({message:"Invalid action request "})
+        } else {
+            return res.status(400).json({ message: "Invalid action request " })
         }
 
         await cartItem.save();
 
-        res.status(200).json({message:"Cart Item update successfully!", cartItem})
+        res.status(200).json({ message: "Cart Item update successfully!", cartItem })
 
-    }catch(err){
-        res.status(500).json({err:"Unable to update Cart Item!"})
+    } catch (err) {
+        next(err)
     }
 })
-app.listen(port,() => {
-    console.log("Server is connected Successfully!", port )
+
+app.use((err, req, res, next) => {
+    console.error(err.stack);
+    res.status(err.statusCode || 500).json({
+        message: err.message || 'Internal Server Error',
+    })
+})
+
+app.listen(PORT, () => {
+    console.log(`Server is connected successfully on port ${PORT}`);
+
 })
