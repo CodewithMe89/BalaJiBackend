@@ -221,3 +221,5 @@ app.listen(PORT, () => {
     console.log(`Server is connected successfully on port ${PORT}`);
 
 })
+
+module.exports = app;
