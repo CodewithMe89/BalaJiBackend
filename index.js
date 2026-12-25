@@ -129,6 +129,7 @@ app.post("/api/cart", userAuth, async (req, res, next) => {
         if (existingCartItem) {
             existingCartItem.quantity += Number(quantity);
             await existingCartItem.save();
+            await existingCartItem.populate('productDetails');
             return res.status(200).json({
                 message: "Item quantity updated successfully!",
                 newCartItem: existingCartItem
@@ -141,7 +142,9 @@ app.post("/api/cart", userAuth, async (req, res, next) => {
             quantity: Number(quantity),
             user: req.user._id
         }).save()
-        
+
+        await newCartItem.populate('productDetails');
+
         res.status(201).json({ message: "Item added Successfully!", newCartItem })
     }
     catch (err) {
@@ -198,7 +201,7 @@ app.put("/api/cart/:id", userAuth, async (req, res, next) => {
         }
 
         await cartItem.save();
-
+        await cartItem.populate('productDetails');
         res.status(200).json({ message: "Cart Item update successfully!", cartItem })
 
     } catch (err) {
