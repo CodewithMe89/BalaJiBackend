@@ -61,7 +61,15 @@ app.get("/api/product", async (req, res, next) => {
             query.name={ $regex: search, $options: 'i'}
         }
         if(category && category !== 'all'){
-            query.category = category;
+            const categoryList = category
+            .split(',')
+            .map((c) => c.trim())
+            .filter(Boolean);
+
+            query.category = {
+                $in: categoryList.map((c) => new RegExp(`^${c}$`, 'i'))
+            }
+            
         }
 
         const skip = (Number(page) - 1) * Number(limit);
