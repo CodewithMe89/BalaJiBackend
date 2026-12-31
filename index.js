@@ -5,6 +5,7 @@ const cookieParser = require('cookie-parser');
 const connectDB = require('./src/DB/DatabaseConnection.js');
 
 const authRouter = require('./src/Routers/AuthRouter.js');
+const ChatBotRoutes = require('./src/Routers/chatRoutes.js');
 const { userAuth } = require('./src/Middleware/auth.js');
 const Product = require('./src/Models/Product.js');
 const Cart = require('./src/Models/Cart');
@@ -41,6 +42,7 @@ app.get('/api/health', (req, res) => {
 //Mount Auth Router
 app.use('/api/auth', authRouter);
 
+app.use('/api/chat',chatRoutes);
 // ---Product Routes ---
 app.post("/api/product", async (req, res, next) => {
     try {
