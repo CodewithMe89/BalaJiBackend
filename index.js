@@ -1,14 +1,14 @@
-const express = required('express');
-const dotenv = required('dotenv');
-const cors = required('cors');
-const cookieParser = required('cookie-parser');
-const connectDB = required('./src/DB/DatabaseConnection.js');
+import express from 'express';
+import dotenv from 'dotenv';
+import cors from 'cors';
+import cookieParser from 'cookie-parser';
+import connectDB from './src/DB/DatabaseConnection.js';
 
-const authRouter = required('./src/Routers/AuthRouter.js');
-const ChatBotRoutes = required('./src/Routers/chatRoutes.js');
-const { userAuth } = required('./src/Middleware/auth.js');
-const Product = required('./src/Models/Product.js');
-const Cart = required('./src/Models/Cart');
+import authRouter from './src/Routers/AuthRouter.js';
+import chatRoutes from './src/Routers/chatRoutes.js';
+import { userAuth } from './src/Middleware/auth.js';
+import Product from './src/Models/Product.js';
+import Cart from './src/Models/Cart';
 
 dotenv.config()
 
@@ -43,6 +43,7 @@ app.get('/api/health', (req, res) => {
 app.use('/api/auth', authRouter);
 
 app.use('/api/chat',chatRoutes);
+
 // ---Product Routes ---
 app.post("/api/product", async (req, res, next) => {
     try {
@@ -232,4 +233,4 @@ app.listen(PORT, () => {
 
 })
 
-module.exports = app;
+export default app;

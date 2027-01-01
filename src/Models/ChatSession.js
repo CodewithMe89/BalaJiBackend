@@ -1,4 +1,4 @@
-const mongoose = required('mongoose');
+import mongoose from 'mongoose'
 
 const messageSchema = new mongoose.Schema({
     role:{
@@ -24,4 +24,6 @@ const chatSessionSchema = new mongoose.Schema({
     message:[messageSchema],
 },{timestamps:true})
 
-module.exports = mongoose.model('ChatSession', chatSessionSchema);
+const ChatSession = mongoose.model('ChatSession', chatSessionSchema);
+
+export default ChatSession;

@@ -1,6 +1,9 @@
-const jwt = required('jsonwebtoken')
-const dotenv = required('dotenv');
-const User = required('../Models/UserSchema')
+// const jwt = require('jsonwebtoken')
+// const dotenv = require('dotenv');
+// const User = require('../Models/UserSchema')
+import jwt from 'jsonwebtoken'
+import dotenv from 'dotenv'
+import User from '../Models/UserSchema.js'
 
 dotenv.config()
 
@@ -28,4 +31,4 @@ const userAuth = async (req, res, next) => {
     }
 }
 
-module.exports = { userAuth }
+export default userAuth

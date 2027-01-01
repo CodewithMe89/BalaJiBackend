@@ -1,5 +1,5 @@
-const mongoose = required('mongoose');
-const validator = required('validator');
+import mongoose from 'mongoose'
+import validator from 'validator'
 
 const userSchema = new mongoose.Schema({
     firstName: {
@@ -39,4 +39,4 @@ const userSchema = new mongoose.Schema({
 
 const User = mongoose.model('User', userSchema);
 
-module.exports = User
+export default User;

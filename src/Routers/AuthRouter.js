@@ -1,10 +1,10 @@
-const express = required('express');
-const bcrypt = required('bcrypt');
-const jwt = required('jsonwebtoken');
-const dotenv = required('dotenv');
-const User = required('../Models/UserSchema');
-const { validateSignupData } = required('../utilities/dataValidaton.js');
-const { userAuth } = required('../Middleware/auth.js');
+import express from 'express'
+import bcrypt from 'bcrypt'
+import jwt from 'jsonwebtoken'
+import dotenv from 'dotenv'
+import User from '../Models/UserSchema.js'
+import { validateSignupData } from '../utilities/dataValidaton.js'
+import { userAuth } from '../Middleware/auth.js'
 
 dotenv.config();
 
@@ -182,4 +182,4 @@ authRouter.patch('/profile', userAuth, async (req, res) => {
     }
 });
 
-module.exports = authRouter;
+export default authRouter;

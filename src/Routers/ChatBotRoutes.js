@@ -1,12 +1,12 @@
-const express = required('express')
-const { GoogleGenAI } = required('@google/genai');
-const ChatSession = required('../Models/ChatSession');
-const dotenv = required(dotenv);
+import express from 'express'
+import { GoogleGenAI } from '@google/genai'
+import ChatSession from '../Models/ChatSession.js'
+import dotenv from 'dotenv'
 
 dotenv.config()
 
 // Matches GEMINI_API_KEY in .env (all uppercase)
-const router = express.Router()
+const chatRouter = express.Router()
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
 
@@ -29,7 +29,7 @@ CONSTRAINTS:
 
 const MAX_HISTORY = 10;
 
-router.post('/', async (req, res) => {
+chatRouter.post('/', async (req, res) => {
     try {
         const { message, sessionId = `guest-session` } = req.body;
         if (!message) {
@@ -75,4 +75,4 @@ router.post('/', async (req, res) => {
     }
 });
 
-export default router;
+export default chatRouter;

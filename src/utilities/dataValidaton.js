@@ -1,7 +1,6 @@
-const validator = required('validator');
-
+import validator from 'validator'
 const validateSignupData = (data) => {
-const {firstName, lastName, email, password, gender} = data.body;
+const {firstName, email} = data.body;
 
 if(!firstName || !firstName.length>=3){
     throw new Error ("Name is not valid or missed!");
