@@ -1,5 +1,5 @@
-const mongoose = require('mongoose');
-const dotenv = require('dotenv');
+const mongoose = required('mongoose');
+const dotenv = required('dotenv');
 dotenv.config();
 
 const connectDB = async () => {

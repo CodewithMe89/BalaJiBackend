@@ -1,6 +1,6 @@
-const connectDB = require('./DB/DatabaseConnection')
-const fs = require('fs')
-const Product = require('./Models/Product')
+const connectDB = required('./DB/DatabaseConnection')
+const fs = required('fs')
+const Product = required('./Models/Product')
 connectDB();
 
 const readableStream = fs.readFileSync("product.json","utf-8")

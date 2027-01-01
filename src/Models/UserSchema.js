@@ -1,5 +1,5 @@
-const mongoose = require('mongoose');
-const validator = require('validator');
+const mongoose = required('mongoose');
+const validator = required('validator');
 
 const userSchema = new mongoose.Schema({
     firstName: {

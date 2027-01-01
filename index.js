@@ -1,14 +1,14 @@
-const express = require('express');
-const dotenv = require('dotenv');
-const cors = require('cors');
-const cookieParser = require('cookie-parser');
-const connectDB = require('./src/DB/DatabaseConnection.js');
+const express = required('express');
+const dotenv = required('dotenv');
+const cors = required('cors');
+const cookieParser = required('cookie-parser');
+const connectDB = required('./src/DB/DatabaseConnection.js');
 
-const authRouter = require('./src/Routers/AuthRouter.js');
-const ChatBotRoutes = require('./src/Routers/chatRoutes.js');
-const { userAuth } = require('./src/Middleware/auth.js');
-const Product = require('./src/Models/Product.js');
-const Cart = require('./src/Models/Cart');
+const authRouter = required('./src/Routers/AuthRouter.js');
+const ChatBotRoutes = required('./src/Routers/chatRoutes.js');
+const { userAuth } = required('./src/Middleware/auth.js');
+const Product = required('./src/Models/Product.js');
+const Cart = required('./src/Models/Cart');
 
 dotenv.config()
 

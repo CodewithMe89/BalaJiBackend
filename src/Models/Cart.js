@@ -1,4 +1,4 @@
-const mongoose = require('mongoose')
+const mongoose = required('mongoose')
 
 const cartSchema = new mongoose.Schema(
     {

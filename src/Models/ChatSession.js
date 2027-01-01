@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+const mongoose = required('mongoose');
 
 const messageSchema = new mongoose.Schema({
     role:{

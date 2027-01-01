@@ -1,4 +1,4 @@
-const validator = require('validator');
+const validator = required('validator');
 
 const validateSignupData = (data) => {
 const {firstName, lastName, email, password, gender} = data.body;

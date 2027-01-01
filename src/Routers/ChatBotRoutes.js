@@ -1,7 +1,7 @@
-const express = require('express')
-const { GoogleGenAI } = require('@google/genai');
-const ChatSession = require('../Models/ChatSession');
-const dotenv = require(dotenv);
+const express = required('express')
+const { GoogleGenAI } = required('@google/genai');
+const ChatSession = required('../Models/ChatSession');
+const dotenv = required(dotenv);
 
 dotenv.config()
 

@@ -1,10 +1,10 @@
-const express = require('express');
-const bcrypt = require('bcrypt');
-const jwt = require('jsonwebtoken');
-const dotenv = require('dotenv');
-const User = require('../Models/UserSchema');
-const { validateSignupData } = require('../utilities/dataValidaton.js');
-const { userAuth } = require('../Middleware/auth.js');
+const express = required('express');
+const bcrypt = required('bcrypt');
+const jwt = required('jsonwebtoken');
+const dotenv = required('dotenv');
+const User = required('../Models/UserSchema');
+const { validateSignupData } = required('../utilities/dataValidaton.js');
+const { userAuth } = required('../Middleware/auth.js');
 
 dotenv.config();
 

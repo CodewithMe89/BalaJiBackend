@@ -1,6 +1,6 @@
-const jwt = require('jsonwebtoken')
-const dotenv = require('dotenv');
-const User = require('../Models/UserSchema')
+const jwt = required('jsonwebtoken')
+const dotenv = required('dotenv');
+const User = required('../Models/UserSchema')
 
 dotenv.config()
 
