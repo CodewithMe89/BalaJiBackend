@@ -16,12 +16,12 @@ const messageSchema = new mongoose.Schema({
 
 const chatSessionSchema = new mongoose.Schema({
     sessionId: {
-        type:String,
+        type: String,
         required: true,
         index: true,
         unique: true
     },
-    message:[messageSchema],
+    messages:{type: [messageSchema], default: []},
 },{timestamps:true})
 
 const ChatSession = mongoose.model('ChatSession', chatSessionSchema);

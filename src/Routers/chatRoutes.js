@@ -43,6 +43,10 @@ chatRouter.post('/', async (req, res) => {
         if (!session) {
             session = new ChatSession({ sessionId, messages: [] })
         }
+        
+        if(!Array.isArray(session.messages)){
+            session.messages = [];
+        }
 
         //2. Append new user message to history
         session.messages.push({ role: 'user', parts: [{ text: message }] });
@@ -50,10 +54,15 @@ chatRouter.post('/', async (req, res) => {
             session.messages = session.messages.slice(-MAX_HISTORY);
         }
 
+        const formattedMessages = session.messages.map((m) => ({
+            role: m.role,
+            parts: m.parts.map((p) => ({text: p.text})),
+        }))
+
         // 4. send full history + high-priority sytem instruction to gemini
         const response = await ai.models.generateContent({
             model: 'gemini-3.5-flash-lite',
-            contents: session.messages,
+            contents: formattedMessages,
             config: {
                 systemInstruction: SYSTEM_PROMPT,
             }
