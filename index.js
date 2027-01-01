@@ -6,9 +6,9 @@ import connectDB from './src/DB/DatabaseConnection.js';
 
 import authRouter from './src/Routers/AuthRouter.js';
 import chatRoutes from './src/Routers/chatRoutes.js';
-import { userAuth } from './src/Middleware/auth.js';
+import {userAuth} from './src/Middleware/auth.js';
 import Product from './src/Models/Product.js';
-import Cart from './src/Models/Cart';
+import Cart from './src/Models/Cart.js';
 
 dotenv.config()
 

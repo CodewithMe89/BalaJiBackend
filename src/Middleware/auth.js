@@ -7,7 +7,7 @@ import User from '../Models/UserSchema.js'
 
 dotenv.config()
 
-const userAuth = async (req, res, next) => {
+export const userAuth = async (req, res, next) => {
     try {
         //Read a token from cookie
         const { token } = req.cookies;
@@ -30,5 +30,3 @@ const userAuth = async (req, res, next) => {
         res.status(500).json({ err: "User not authenticated", error: err.message })
     }
 }
-
-export default userAuth

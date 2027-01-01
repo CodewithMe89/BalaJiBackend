@@ -1,5 +1,5 @@
 import validator from 'validator'
-const validateSignupData = (data) => {
+export const validateSignupData = (data) => {
 const {firstName, email} = data.body;
 
 if(!firstName || !firstName.length>=3){
@@ -10,4 +10,3 @@ else if(!validator.isEmail(email)){
 }
 }
 
-module.exports = {validateSignupData}
